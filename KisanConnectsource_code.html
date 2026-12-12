@@ -1,689 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KisanConnect – Source Code</title>
+<meta charset="utf-8">
+<title>KisanConnect – Farm to Customer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f4f2;color:#202820;font-family:Arial,sans-serif}
-header{background:#245f31;color:#fff;padding:18px 5%;position:sticky;top:0}
-h1{font-size:22px;margin:0}
-main{max-width:1100px;margin:22px auto;padding:0 14px}
-section{background:#fff;border:1px solid #d6dfd5;border-radius:10px;margin:0 0 20px;overflow:hidden}
-h2{font: bold 16px Arial,sans-serif;margin:0;padding:13px 16px;background:#e7f0e5;border-bottom:1px solid #d6dfd5}
-pre{margin:0;padding:16px;overflow:auto;white-space:pre;tab-size:4}
-code{font:13px/1.55 Consolas,"Courier New",monospace;color:#17241a}
-@media(max-width:600px){pre{padding:11px}code{font-size:12px}}
+:root{--bg:#f4f7f1;--card:#fff;--tx:#1d2b1f;--mut:#66756a;--pri:#2e7d32;--pri2:#e8f3e6;--bd:#dce5d8;--acc:#f9a825;--me:#2e7d32;--them:#edf1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--tx:#e8efe6;--mut:#93a496;--pri:#66bb6a;--pri2:#223a26;--bd:#2c3b2f;--me:#2e7d32;--them:#263229}}
+:root[data-theme="dark"]{--bg:#121a14;--card:#1b261e;--tx:#e8efe6;--mut:#93a496;--pri:#66bb6a;--pri2:#223a26;--bd:#2c3b2f;--me:#2e7d32;--them:#263229}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}
+.logo{font-weight:800;font-size:19px;color:var(--pri)}
+.role{display:flex;background:var(--pri2);border-radius:20px;padding:3px}
+.role button{border:0;background:none;color:var(--tx);padding:5px 12px;border-radius:16px;font-size:13px;cursor:pointer}
+.role button.on{background:var(--pri);color:#fff}
+nav{max-width:760px;margin:auto;display:flex}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:11px 4px;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;position:relative}
+nav button.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+.badge{background:#d32f2f;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:4px}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:20px;flex:none}
+.who b{display:block}.who small,.mut{color:var(--mut);font-size:12.5px}
+.tag{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600;margin-right:6px}
+.price{display:inline-block;background:var(--acc);color:#1d1d1d;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--bd);background:none;color:var(--tx);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:13px}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.on{color:#d32f2f;border-color:#d32f2f}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+.cm{border-top:1px solid var(--bd);margin-top:10px;padding-top:8px;font-size:13.5px}
+.cm p{margin:4px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-weight:600;font-size:12.5px}
+.up{color:#2e7d32}.dn{color:#d32f2f}
+.chat{display:grid;grid-template-columns:200px 1fr;gap:10px;min-height:420px}
+@media(max-width:600px){.chat{grid-template-columns:1fr}}
+.cl div{padding:10px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.cl div.on,.cl div:hover{background:var(--pri2)}
+.msgs{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.m{max-width:78%;padding:8px 12px;border-radius:14px;font-size:14px;background:var(--them)}
+.m.me{align-self:flex-end;background:var(--me);color:#fff}
+.send{display:flex;gap:6px;margin-top:8px}
+.n{display:flex;gap:10px;padding:11px;border-bottom:1px solid var(--bd);font-size:14px}
+.n.new{background:var(--pri2)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.auth{max-width:420px;margin:24px auto}.auth h2{margin:0 0 6px}
+.err{display:none;background:#fdecea;color:#b71c1c;padding:8px 10px;border-radius:8px;font-size:13px;margin:8px 0}
+.lnk{border:0;background:none;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 </style>
 </head>
 <body>
-<header><h1>KisanConnect – Complete Source Code</h1></header>
-<main>
-<section><h2>kisanconnect.sql</h2><pre><code>CREATE DATABASE IF NOT EXISTS kisanconnect;
-USE kisanconnect;
-
-CREATE TABLE IF NOT EXISTS users (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    phone VARCHAR(10) NOT NULL UNIQUE,
-    password_hash VARCHAR(100) NOT NULL,
-    role VARCHAR(20) NOT NULL,
-    place VARCHAR(120),
-    crops VARCHAR(255),
-    bio TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS posts (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id BIGINT NOT NULL,
-    description TEXT NOT NULL,
-    crop VARCHAR(100),
-    price DECIMAL(12,2) DEFAULT 0,
-    unit VARCHAR(20) DEFAULT &#x27;kg&#x27;,
-    quantity VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS post_likes (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    post_id BIGINT NOT NULL,
-    user_id BIGINT NOT NULL,
-    UNIQUE KEY unique_like (post_id, user_id),
-    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS comments (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    post_id BIGINT NOT NULL,
-    user_id BIGINT NOT NULL,
-    comment TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS crop_prices (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id BIGINT NOT NULL,
-    crop_name VARCHAR(100) NOT NULL,
-    mandi_price DECIMAL(12,2) NOT NULL,
-    farmer_price DECIMAL(12,2) NOT NULL,
-    location VARCHAR(120),
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-       ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS messages (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    sender_id BIGINT NOT NULL,
-    receiver_id BIGINT NOT NULL,
-    message TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
-);</code></pre></section>
-<section><h2>pom.xml</h2><pre><code>&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
- xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
- xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0
- https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
-
-    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
-
-    &lt;groupId&gt;com.kisanconnect&lt;/groupId&gt;
-    &lt;artifactId&gt;kisanconnect&lt;/artifactId&gt;
-    &lt;version&gt;1.0.0&lt;/version&gt;
-
-    &lt;parent&gt;
-        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
-        &lt;version&gt;3.3.5&lt;/version&gt;
-        &lt;relativePath/&gt;
-    &lt;/parent&gt;
-
-    &lt;properties&gt;
-        &lt;java.version&gt;17&lt;/java.version&gt;
-    &lt;/properties&gt;
-
-    &lt;dependencies&gt;
-
-        &lt;dependency&gt;
-            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-            &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
-        &lt;/dependency&gt;
-
-        &lt;dependency&gt;
-            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-            &lt;artifactId&gt;spring-boot-starter-jdbc&lt;/artifactId&gt;
-        &lt;/dependency&gt;
-
-        &lt;dependency&gt;
-            &lt;groupId&gt;com.mysql&lt;/groupId&gt;
-            &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
-            &lt;scope&gt;runtime&lt;/scope&gt;
-        &lt;/dependency&gt;
-
-        &lt;dependency&gt;
-            &lt;groupId&gt;org.springframework.security&lt;/groupId&gt;
-            &lt;artifactId&gt;spring-security-crypto&lt;/artifactId&gt;
-        &lt;/dependency&gt;
-
-    &lt;/dependencies&gt;
-
-    &lt;build&gt;
-        &lt;plugins&gt;
-            &lt;plugin&gt;
-                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
-            &lt;/plugin&gt;
-        &lt;/plugins&gt;
-    &lt;/build&gt;
-
-&lt;/project&gt;</code></pre></section>
-<section><h2>application.properties</h2><pre><code>server.port=8080
-
-spring.datasource.url=jdbc:mysql://localhost:3306/kisanconnect
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.sql.init.mode=never</code></pre></section>
-<section><h2>KisanConnectApplication.java</h2><pre><code>package com.kisanconnect;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-@SpringBootApplication
-public class KisanConnectApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(KisanConnectApplication.class, args);
-    }
-}</code></pre></section>
-<section><h2>ApiController.java</h2><pre><code>package com.kisanconnect;
-
-import java.util.*;
-import org.springframework.http.*;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.web.bind.annotation.*;
-
-@RestController
-@RequestMapping(&quot;/api&quot;)
-@CrossOrigin(origins = &quot;*&quot;)
-public class ApiController {
-
-    private final JdbcTemplate db;
-    private final BCryptPasswordEncoder encoder =
-            new BCryptPasswordEncoder();
-
-    public ApiController(JdbcTemplate db) {
-        this.db = db;
-    }
-
-    private Map&lt;String,Object&gt; userMap(long id) {
-        return db.queryForMap(
-            &quot;SELECT id,name,phone,role,place,crops,bio,created_at AS joined &quot; +
-            &quot;FROM users WHERE id=?&quot;, id
-        );
-    }
-
-    private ResponseEntity&lt;?&gt; error(String message, HttpStatus status) {
-        return ResponseEntity.status(status)
-            .body(Map.of(&quot;message&quot;, message));
-    }
-
-    @PostMapping(&quot;/register&quot;)
-    public ResponseEntity&lt;?&gt; register(@RequestBody Map&lt;String,Object&gt; b) {
-        String name = String.valueOf(b.getOrDefault(&quot;name&quot;, &quot;&quot;)).trim();
-        String phone = String.valueOf(b.getOrDefault(&quot;phone&quot;, &quot;&quot;)).trim();
-        String password = String.valueOf(b.getOrDefault(&quot;password&quot;, &quot;&quot;));
-        String role = String.valueOf(b.getOrDefault(&quot;role&quot;, &quot;Customer&quot;));
-        String place = String.valueOf(b.getOrDefault(&quot;place&quot;, &quot;&quot;));
-        String crops = String.valueOf(b.getOrDefault(&quot;crops&quot;, &quot;&quot;));
-
-        if (name.isBlank() || !phone.matches(&quot;\\d{10}&quot;) ||
-            password.length() &lt; 6 ||
-            !(role.equals(&quot;Farmer&quot;) || role.equals(&quot;Customer&quot;))) {
-            return error(&quot;Please check your registration details.&quot;,
-                         HttpStatus.BAD_REQUEST);
-        }
-
-        Integer count = db.queryForObject(
-            &quot;SELECT COUNT(*) FROM users WHERE phone=?&quot;, Integer.class, phone);
-
-        if (count != null &amp;&amp; count &gt; 0) {
-            return error(&quot;This mobile number is already registered.&quot;,
-                         HttpStatus.CONFLICT);
-        }
-
-        db.update(
-            &quot;INSERT INTO users(name,phone,password_hash,role,place,crops) &quot; +
-            &quot;VALUES(?,?,?,?,?,?)&quot;,
-            name, phone, encoder.encode(password), role, place, crops
-        );
-
-        Long id = db.queryForObject(
-            &quot;SELECT id FROM users WHERE phone=?&quot;, Long.class, phone);
-
-        return ResponseEntity.ok(userMap(id));
-    }
-
-    @PostMapping(&quot;/login&quot;)
-    public ResponseEntity&lt;?&gt; login(@RequestBody Map&lt;String,Object&gt; b) {
-        String phone = String.valueOf(b.getOrDefault(&quot;phone&quot;, &quot;&quot;));
-        String password = String.valueOf(b.getOrDefault(&quot;password&quot;, &quot;&quot;));
-
-        List&lt;Map&lt;String,Object&gt;&gt; rows = db.queryForList(
-            &quot;SELECT id,password_hash FROM users WHERE phone=?&quot;, phone);
-
-        if (rows.isEmpty() ||
-            !encoder.matches(password,
-                String.valueOf(rows.get(0).get(&quot;password_hash&quot;)))) {
-            return error(&quot;Incorrect mobile number or password.&quot;,
-                         HttpStatus.UNAUTHORIZED);
-        }
-
-        long id = ((Number) rows.get(0).get(&quot;id&quot;)).longValue();
-        return ResponseEntity.ok(userMap(id));
-    }
-
-    @GetMapping(&quot;/users&quot;)
-    public List&lt;Map&lt;String,Object&gt;&gt; users() {
-        return db.queryForList(
-            &quot;SELECT id,name,role,place FROM users ORDER BY name&quot;);
-    }
-
-    @GetMapping(&quot;/profile/{id}&quot;)
-    public ResponseEntity&lt;?&gt; profile(@PathVariable long id) {
-        List&lt;Map&lt;String,Object&gt;&gt; rows = db.queryForList(
-            &quot;SELECT id,name,phone,role,place,crops,bio,created_at AS joined &quot; +
-            &quot;FROM users WHERE id=?&quot;, id);
-        if (rows.isEmpty()) return error(&quot;User not found&quot;, HttpStatus.NOT_FOUND);
-        return ResponseEntity.ok(rows.get(0));
-    }
-
-    @PutMapping(&quot;/profile/{id}&quot;)
-    public ResponseEntity&lt;?&gt; updateProfile(
-        @PathVariable long id, @RequestBody Map&lt;String,Object&gt; b) {
-
-        String name = String.valueOf(b.getOrDefault(&quot;name&quot;, &quot;&quot;)).trim();
-        String place = String.valueOf(b.getOrDefault(&quot;place&quot;, &quot;&quot;));
-        String crops = String.valueOf(b.getOrDefault(&quot;crops&quot;, &quot;&quot;));
-        String bio = String.valueOf(b.getOrDefault(&quot;bio&quot;, &quot;&quot;));
-
-        if (name.isBlank()) {
-            return error(&quot;Name is required&quot;, HttpStatus.BAD_REQUEST);
-        }
-
-        int changed = db.update(
-            &quot;UPDATE users SET name=?,place=?,crops=?,bio=? WHERE id=?&quot;,
-            name, place, crops, bio, id);
-
-        if (changed == 0) return error(&quot;User not found&quot;, HttpStatus.NOT_FOUND);
-        return ResponseEntity.ok(userMap(id));
-    }
-
-    @GetMapping(&quot;/posts&quot;)
-    public List&lt;Map&lt;String,Object&gt;&gt; posts(
-        @RequestParam(defaultValue = &quot;0&quot;) long viewerId) {
-
-        return db.queryForList(
-            &quot;SELECT p.id,p.user_id,p.description,p.crop,p.price,p.unit,&quot; +
-            &quot;p.quantity,p.created_at,u.name,u.role,u.place,&quot; +
-            &quot;(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,&quot; +
-            &quot;(SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id &quot; +
-            &quot;AND l.user_id=?) AS liked &quot; +
-            &quot;FROM posts p JOIN users u ON p.user_id=u.id &quot; +
-            &quot;ORDER BY p.created_at DESC&quot;, viewerId);
-    }
-
-    @PostMapping(&quot;/posts&quot;)
-    public ResponseEntity&lt;?&gt; addPost(@RequestBody Map&lt;String,Object&gt; b) {
-        long userId = Long.parseLong(String.valueOf(b.get(&quot;userId&quot;)));
-        String description = String.valueOf(
-            b.getOrDefault(&quot;description&quot;, &quot;&quot;)).trim();
-
-        if (description.isBlank()) {
-            return error(&quot;Post description is required&quot;, HttpStatus.BAD_REQUEST);
-        }
-
-        db.update(
-            &quot;INSERT INTO posts(user_id,description,crop,price,unit,quantity) &quot; +
-            &quot;VALUES(?,?,?,?,?,?)&quot;,
-            userId, description,
-            String.valueOf(b.getOrDefault(&quot;crop&quot;, &quot;&quot;)),
-            number(b.get(&quot;price&quot;)),
-            String.valueOf(b.getOrDefault(&quot;unit&quot;, &quot;kg&quot;)),
-            String.valueOf(b.getOrDefault(&quot;quantity&quot;, &quot;&quot;))
-        );
-
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Post created&quot;));
-    }
-
-    private double number(Object value) {
-        try { return Double.parseDouble(String.valueOf(value)); }
-        catch (Exception e) { return 0; }
-    }
-
-    @PostMapping(&quot;/posts/{id}/like&quot;)
-    public ResponseEntity&lt;?&gt; like(
-        @PathVariable long id, @RequestParam long userId) {
-
-        Integer count = db.queryForObject(
-            &quot;SELECT COUNT(*) FROM post_likes WHERE post_id=? AND user_id=?&quot;,
-            Integer.class, id, userId);
-
-        if (count != null &amp;&amp; count &gt; 0) {
-            db.update(&quot;DELETE FROM post_likes WHERE post_id=? AND user_id=?&quot;,
-                      id, userId);
-        } else {
-            db.update(&quot;INSERT INTO post_likes(post_id,user_id) VALUES(?,?)&quot;,
-                      id, userId);
-        }
-
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Like updated&quot;));
-    }
-
-    @DeleteMapping(&quot;/posts/{id}&quot;)
-    public ResponseEntity&lt;?&gt; deletePost(
-        @PathVariable long id, @RequestParam long userId) {
-
-        int changed = db.update(
-            &quot;DELETE FROM posts WHERE id=? AND user_id=?&quot;, id, userId);
-
-        if (changed == 0) {
-            return error(&quot;Post not found or not yours&quot;, HttpStatus.NOT_FOUND);
-        }
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Post deleted&quot;));
-    }
-
-    @PostMapping(&quot;/posts/{id}/comments&quot;)
-    public ResponseEntity&lt;?&gt; comment(
-        @PathVariable long id, @RequestBody Map&lt;String,Object&gt; b) {
-
-        long userId = Long.parseLong(String.valueOf(b.get(&quot;userId&quot;)));
-        String comment = String.valueOf(b.getOrDefault(&quot;comment&quot;, &quot;&quot;)).trim();
-
-        if (comment.isBlank()) {
-            return error(&quot;Comment cannot be empty&quot;, HttpStatus.BAD_REQUEST);
-        }
-
-        db.update(
-            &quot;INSERT INTO comments(post_id,user_id,comment) VALUES(?,?,?)&quot;,
-            id, userId, comment);
-
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Comment added&quot;));
-    }
-
-    @GetMapping(&quot;/prices&quot;)
-    public List&lt;Map&lt;String,Object&gt;&gt; prices() {
-        return db.queryForList(
-            &quot;SELECT cp.id,cp.crop_name,cp.mandi_price,cp.farmer_price,&quot; +
-            &quot;cp.location,cp.updated_at,u.name AS farmer_name &quot; +
-            &quot;FROM crop_prices cp JOIN users u ON cp.user_id=u.id &quot; +
-            &quot;ORDER BY cp.updated_at DESC&quot;);
-    }
-
-    @PostMapping(&quot;/prices&quot;)
-    public ResponseEntity&lt;?&gt; addPrice(@RequestBody Map&lt;String,Object&gt; b) {
-        long userId = Long.parseLong(String.valueOf(b.get(&quot;userId&quot;)));
-        String crop = String.valueOf(b.getOrDefault(&quot;cropName&quot;, &quot;&quot;)).trim();
-        double mandi = number(b.get(&quot;mandiPrice&quot;));
-        double farmer = number(b.get(&quot;farmerPrice&quot;));
-        String location = String.valueOf(b.getOrDefault(&quot;location&quot;, &quot;&quot;));
-
-        if (crop.isBlank() || mandi &lt;= 0 || farmer &lt;= 0) {
-            return error(&quot;Enter valid crop and prices&quot;, HttpStatus.BAD_REQUEST);
-        }
-
-        db.update(
-            &quot;INSERT INTO crop_prices(user_id,crop_name,mandi_price,&quot; +
-            &quot;farmer_price,location) VALUES(?,?,?,?,?)&quot;,
-            userId, crop, mandi, farmer, location);
-
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Price saved&quot;));
-    }
-
-    @GetMapping(&quot;/messages&quot;)
-    public List&lt;Map&lt;String,Object&gt;&gt; messages(
-        @RequestParam long user1, @RequestParam long user2) {
-
-        return db.queryForList(
-            &quot;SELECT id,sender_id,receiver_id,message,created_at &quot; +
-            &quot;FROM messages WHERE (sender_id=? AND receiver_id=?) &quot; +
-            &quot;OR (sender_id=? AND receiver_id=?) ORDER BY created_at&quot;,
-            user1, user2, user2, user1);
-    }
-
-    @PostMapping(&quot;/messages&quot;)
-    public ResponseEntity&lt;?&gt; sendMessage(@RequestBody Map&lt;String,Object&gt; b) {
-        long sender = Long.parseLong(String.valueOf(b.get(&quot;senderId&quot;)));
-        long receiver = Long.parseLong(String.valueOf(b.get(&quot;receiverId&quot;)));
-        String message = String.valueOf(b.getOrDefault(&quot;message&quot;, &quot;&quot;)).trim();
-
-        if (message.isBlank()) {
-            return error(&quot;Message cannot be empty&quot;, HttpStatus.BAD_REQUEST);
-        }
-
-        db.update(
-            &quot;INSERT INTO messages(sender_id,receiver_id,message) VALUES(?,?,?)&quot;,
-            sender, receiver, message);
-
-        return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Message sent&quot;));
-    }
-
-    @GetMapping(&quot;/notifications/{userId}&quot;)
-    public List&lt;Map&lt;String,Object&gt;&gt; notifications(@PathVariable long userId) {
-        List&lt;Map&lt;String,Object&gt;&gt; result = new ArrayList&lt;&gt;();
-
-        List&lt;Map&lt;String,Object&gt;&gt; received = db.queryForList(
-            &quot;SELECT id,message,created_at,0 AS is_read FROM messages &quot; +
-            &quot;WHERE receiver_id=? ORDER BY created_at DESC&quot;, userId);
-
-        for (Map&lt;String,Object&gt; row : received) {
-            row.put(&quot;message&quot;, &quot;New message: &quot; + row.get(&quot;message&quot;));
-            result.add(row);
-        }
-
-        return result;
-    }
-
-    @PutMapping(&quot;/notifications/read/{userId}&quot;)
-    public ResponseEntity&lt;?&gt; markRead(@PathVariable long userId) {
-        return ResponseEntity.ok(Map.of(
-            &quot;message&quot;, &quot;Notifications checked. Persistent read status &quot; +
-            &quot;can be added as a future enhancement.&quot;
-        ));
-    }
-}</code></pre></section>
-<section><h2>index.html</h2><pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;KisanConnect - Smart Farmer Connect&lt;/title&gt;
-&lt;style&gt;
-:root{--bg:#f4f7f1;--card:#fff;--tx:#1d2b1f;--mut:#66756a;--pri:#2e7d32;--pri2:#e8f3e6;--bd:#dce5d8;--acc:#f9a825}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,sans-serif}
-header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
-.bar{max-width:850px;margin:auto;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.logo{font-size:20px;font-weight:bold;color:var(--pri)}
-nav{max-width:850px;margin:auto;display:flex}
-nav button{flex:1;border:0;background:none;color:var(--mut);padding:12px 3px;cursor:pointer;font-size:13px;border-bottom:3px solid transparent}
-nav button.active{color:var(--pri);border-color:var(--pri);font-weight:bold}
-main{max-width:850px;margin:auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:13px}
-input,textarea,select{width:100%;padding:10px;margin:5px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
-label{display:block;color:var(--mut);font-size:13px;margin-top:9px}
-.btn{padding:9px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer;margin:3px}
-.primary{background:var(--pri);color:white;border-color:var(--pri)}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
-.who{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-.avatar{width:42px;height:42px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:22px}
-.mut{color:var(--mut);font-size:13px}
-.tag{display:inline-block;background:var(--pri2);color:var(--pri);padding:4px 8px;border-radius:7px;font-size:12px}
-.price{display:inline-block;background:var(--acc);padding:4px 8px;border-radius:7px;font-weight:bold}
-.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-table{width:100%;border-collapse:collapse;min-width:430px}
-th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--bd)}
-th{color:var(--mut);font-size:13px}
-.scroll{overflow-x:auto}
-.chatbox{height:280px;overflow:auto;background:var(--bg);padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:9px 12px;background:#e1ebdf;color:#1d2b1f;border-radius:12px;overflow-wrap:anywhere}
-.mine{align-self:flex-end;background:var(--pri);color:white}
-.auth{max-width:420px;margin:30px auto}
-@media(max-width:600px){nav button{font-size:10px}main{padding:8px}.logo{font-size:16px}}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;
- &lt;div class=&quot;bar&quot;&gt;
-  &lt;span class=&quot;logo&quot;&gt;🌾 KisanConnect&lt;/span&gt;
-  &lt;span id=&quot;headerUser&quot;&gt;&lt;/span&gt;
- &lt;/div&gt;
- &lt;nav id=&quot;navigation&quot;&gt;&lt;/nav&gt;
-&lt;/header&gt;
-&lt;main id=&quot;main&quot;&gt;&lt;/main&gt;
-
-&lt;script&gt;
-const API=&quot;http://localhost:8080/api&quot;;
-let me=null,tab=&quot;feed&quot;,selectedUser=&quot;&quot;,language=&quot;en&quot;;
-
-const words={
- en:{feed:&quot;Feed&quot;,prices:&quot;Prices&quot;,chat:&quot;Chats&quot;,profile:&quot;Profile&quot;,alerts:&quot;Alerts&quot;,name:&quot;Full name&quot;,phone:&quot;Mobile number&quot;,password:&quot;Password&quot;,farmer:&quot;Farmer&quot;,customer:&quot;Customer&quot;,place:&quot;Village / City&quot;,crops:&quot;Crops&quot;,post:&quot;Share with the community&quot;,description:&quot;What are you selling or looking for?&quot;,publish:&quot;Publish post&quot;,mandi:&quot;Mandi price&quot;,direct:&quot;Farmer price&quot;,contact:&quot;Contact&quot;,send:&quot;Send&quot;,login:&quot;Login&quot;,register:&quot;Register&quot;},
- te:{feed:&quot;పోస్టులు&quot;,prices:&quot;ధరలు&quot;,chat:&quot;చాట్స్&quot;,profile:&quot;ప్రొఫైల్&quot;,alerts:&quot;నోటిఫికేషన్లు&quot;,name:&quot;పూర్తి పేరు&quot;,phone:&quot;మొబైల్ నంబర్&quot;,password:&quot;పాస్‌వర్డ్&quot;,farmer:&quot;రైతు&quot;,customer:&quot;వినియోగదారుడు&quot;,place:&quot;గ్రామం / నగరం&quot;,crops:&quot;పంటలు&quot;,post:&quot;పోస్ట్ చేయండి&quot;,description:&quot;మీరు ఏమి అమ్ముతున్నారు లేదా వెతుకుతున్నారు?&quot;,publish:&quot;పోస్ట్ చేయండి&quot;,mandi:&quot;మార్కెట్ ధర&quot;,direct:&quot;రైతు ధర&quot;,contact:&quot;సంప్రదించండి&quot;,send:&quot;పంపండి&quot;,login:&quot;లాగిన్&quot;,register:&quot;రిజిస్టర్&quot;}
-};
-function t(k){return words[language][k]||k}
-function el(id){return document.getElementById(id)}
-function esc(v){return String(v??&quot;&quot;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;}[c]))}
-async function request(path,method=&quot;GET&quot;,data=null){
- const options={method,headers:{&quot;Content-Type&quot;:&quot;application/json&quot;}};
- if(data!==null)options.body=JSON.stringify(data);
- const response=await fetch(API+path,options);
- const result=await response.json().catch(()=&gt;({}));
- if(!response.ok)throw new Error(result.message||&quot;Request failed&quot;);
- return result;
-}
-function changeLanguage(){language=language===&quot;en&quot;?&quot;te&quot;:&quot;en&quot;;render()}
-function render(){
- if(!me){
-  el(&quot;navigation&quot;).innerHTML=&quot;&quot;;
-  el(&quot;headerUser&quot;).innerHTML=&quot;&quot;;
-  authView();
-  return;
- }
- el(&quot;headerUser&quot;).innerHTML=`&lt;button class=&quot;btn&quot; onclick=&quot;go(&#x27;profile&#x27;)&quot;&gt;${esc(me.name)}&lt;/button&gt;&lt;button class=&quot;btn&quot; onclick=&quot;changeLanguage()&quot;&gt;${language===&quot;en&quot;?&quot;తెలుగు&quot;:&quot;English&quot;}&lt;/button&gt;`;
- const pages=[[&quot;feed&quot;,&quot;🏠 &quot;+t(&quot;feed&quot;)],[&quot;prices&quot;,&quot;📈 &quot;+t(&quot;prices&quot;)],[&quot;chat&quot;,&quot;💬 &quot;+t(&quot;chat&quot;)],[&quot;profile&quot;,&quot;👤 &quot;+t(&quot;profile&quot;)],[&quot;alerts&quot;,&quot;🔔 &quot;+t(&quot;alerts&quot;)]];
- el(&quot;navigation&quot;).innerHTML=pages.map(p=&gt;`&lt;button class=&quot;${tab===p[0]?&quot;active&quot;:&quot;&quot;}&quot; onclick=&quot;go(&#x27;${p[0]}&#x27;)&quot;&gt;${p[1]}&lt;/button&gt;`).join(&quot;&quot;);
- if(tab===&quot;feed&quot;)feedView();
- if(tab===&quot;prices&quot;)priceView();
- if(tab===&quot;chat&quot;)chatView();
- if(tab===&quot;profile&quot;)profileView();
- if(tab===&quot;alerts&quot;)alertView();
-}
+<header>
+ <div class="bar"><span class="logo">🌾 KisanConnect</span>
+ <span id="hdr"></span></div>
+ <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script>
+var me={},users=[],authMode='login';
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+users=ld('kc_users',[]);
+(function(){var s=ld('kc_sess',null);users.forEach(function(u){if(u.phone==s)me=u})})();
+var tab='feed',cur=null;
+var posts=[
+{id:1,a:'sandeep Reddy',r:'Farmer',pl:'Medchal',e:'🧑‍🌾',t:'Fresh tomatoes harvested this morning, no middlemen. Pickup or local delivery.',crop:'Tomato',p:28,u:'kg',q:'400 kg',l:12,lk:0,c:[['Anita','Is it organic?']]},
+{id:2,a:'Lakshmi Devi',r:'Farmer',pl:'Siddipet',e:'👩‍🌾',t:'Sona Masoori rice from my own field. Stone-milled, 25 kg bags.',crop:'Rice',p:52,u:'kg',q:'2 tons',l:31,lk:0,c:[]},
+{id:3,a:'Karthik N',r:'Customer',pl:'Hyderabad',e:'🧑',t:'Looking for 50 kg of green chillies every week for my restaurant. Who can supply?',crop:'',p:0,u:'',q:'',l:5,lk:0,c:[]},
+{id:4,a:'Mohd Yusuf',r:'Farmer',pl:'Karimnagar',e:'👨‍🌾',t:'Alphonso-style mangoes, naturally ripened. Box of 5 kg.',crop:'Mango',p:120,u:'kg',q:'300 kg',l:18,lk:0,c:[]}];
+var prices=[['Tomato',24,28,1],['Onion',32,36,1],['Rice (Sona)',46,52,1],['Green chilli',48,44,-1],['Potato',22,25,1],['Turmeric',140,155,1],['Cotton (quintal)',6800,7100,1],['Maize (quintal)',2100,2050,-1]];
+var chats={'Ramesh Reddy':[['t','Hello! Tomatoes are ready for pickup.']],'Lakshmi Devi':[]};
+var notes=[{t:'Ramesh Reddy liked your post',n:1},{t:'Tomato prices rose ₹4/kg in Medchal mandi',n:1},{t:'New customer in Hyderabad is looking for chillies',n:0}];
+var unread=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sw(m){authMode=m;render()}
+function fail(m){var e=$('aerr');e.textContent=m;e.style.display='block'}
 function authView(){
- el(&quot;main&quot;).innerHTML=`
- &lt;div class=&quot;card auth&quot;&gt;
- &lt;h2&gt;🌾 KisanConnect&lt;/h2&gt;&lt;p class=&quot;mut&quot;&gt;Smart Farmer Connect - Farm to Customer&lt;/p&gt;
- &lt;button class=&quot;btn&quot; onclick=&quot;setAuth(&#x27;login&#x27;)&quot;&gt;Login&lt;/button&gt;
- &lt;button class=&quot;btn&quot; onclick=&quot;setAuth(&#x27;register&#x27;)&quot;&gt;Register&lt;/button&gt;
- &lt;button class=&quot;btn&quot; onclick=&quot;changeLanguage()&quot;&gt;తెలుగు / English&lt;/button&gt;
- &lt;div id=&quot;authFields&quot;&gt;&lt;/div&gt;&lt;/div&gt;`;
- setAuth(&quot;login&quot;);
+ var g=authMode=='reg';
+ return '<div class="card auth"><h2>'+(g?'Create your account':'Welcome back')+'</h2><div class="mut">🌾 KisanConnect – farm to customer</div><div class="err" id="aerr"></div>'+
+ (g?'<label>Full name</label><input id="an">':'')+
+ '<label>Mobile number</label><input id="ap" inputmode="numeric" maxlength="10" placeholder="10-digit number">'+
+ '<label>Password</label><input id="aw" type="password" placeholder="Min 6 characters">'+
+ (g?'<label>I am a</label><select id="ar"><option>Farmer</option><option>Customer</option></select><label>Village / City</label><input id="al"><label>What do you grow or buy?</label><input id="ac" placeholder="e.g. Tomato, Rice">':'')+
+ '<button class="btn p" style="width:100%;margin-top:14px" onclick="doAuth()">'+(g?'Register':'Login')+'</button>'+
+ '<p class="mut" style="text-align:center">'+(g?'Already registered? <button class="lnk" onclick="sw(\'login\')">Login</button>':'New here? <button class="lnk" onclick="sw(\'reg\')">Register</button>')+'</p></div>';
 }
-function setAuth(mode){
- window.authMode=mode;
- const register=mode===&quot;register&quot;;
- el(&quot;authFields&quot;).innerHTML=`
- &lt;div id=&quot;error&quot; class=&quot;mut&quot;&gt;&lt;/div&gt;
- ${register?`&lt;label&gt;${t(&quot;name&quot;)}&lt;/label&gt;&lt;input id=&quot;name&quot;&gt;`:&quot;&quot;}
- &lt;label&gt;${t(&quot;phone&quot;)}&lt;/label&gt;&lt;input id=&quot;phone&quot; maxlength=&quot;10&quot; inputmode=&quot;numeric&quot;&gt;
- &lt;label&gt;${t(&quot;password&quot;)}&lt;/label&gt;&lt;input id=&quot;password&quot; type=&quot;password&quot;&gt;
- ${register?`
- &lt;label&gt;${t(&quot;farmer&quot;)} / ${t(&quot;customer&quot;)}&lt;/label&gt;
- &lt;select id=&quot;role&quot;&gt;&lt;option&gt;Farmer&lt;/option&gt;&lt;option&gt;Customer&lt;/option&gt;&lt;/select&gt;
- &lt;label&gt;${t(&quot;place&quot;)}&lt;/label&gt;&lt;input id=&quot;place&quot;&gt;
- &lt;label&gt;${t(&quot;crops&quot;)}&lt;/label&gt;&lt;input id=&quot;crops&quot;&gt;`:&quot;&quot;}
- &lt;button class=&quot;btn primary&quot; onclick=&quot;authenticate()&quot;&gt;${t(mode)}&lt;/button&gt;`;
-}
-async function authenticate(){
- const phone=el(&quot;phone&quot;).value.trim(),password=el(&quot;password&quot;).value;
- if(!/^\d{10}$/.test(phone)||password.length&lt;6){el(&quot;error&quot;).textContent=&quot;Enter a valid 10-digit phone number and password of at least 6 characters.&quot;;return}
- const body={phone,password};
- if(window.authMode===&quot;register&quot;){
-  body.name=el(&quot;name&quot;).value.trim();body.role=el(&quot;role&quot;).value;
-  body.place=el(&quot;place&quot;).value.trim();body.crops=el(&quot;crops&quot;).value.trim();
+function doAuth(){
+ var ph=$('ap').value.trim(),pw=$('aw').value;
+ if(!/^\d{10}$/.test(ph))return fail('Enter a valid 10-digit mobile number');
+ if(pw.length<6)return fail('Password must be at least 6 characters');
+ if(authMode=='reg'){
+  var nm=$('an').value.trim();
+  if(!nm)return fail('Please enter your name');
+  if(users.some(function(u){return u.phone==ph}))return fail('This number is already registered. Please login.');
+  var u={name:nm,phone:ph,pass:pw,role:$('ar').value,place:$('al').value.trim()||'India',crops:$('ac').value.trim(),bio:'',joined:new Date().toDateString()};
+  users.push(u);sv('kc_users',users);me=u;
+ }else{
+  var f=users.filter(function(x){return x.phone==ph&&x.pass==pw})[0];
+  if(!f)return fail('Wrong mobile number or password');
+  me=f;
  }
- try{
-  me=await request(window.authMode===&quot;register&quot;?&quot;/register&quot;:&quot;/login&quot;,&quot;POST&quot;,body);
-  sessionStorage.setItem(&quot;kc_user&quot;,JSON.stringify(me));tab=&quot;feed&quot;;render();
- }catch(e){el(&quot;error&quot;).textContent=e.message}
+ sv('kc_sess',me.phone);tab='feed';addNote('Welcome to KisanConnect, '+me.name+'!');
 }
-function go(page){tab=page;render()}
-function logout(){sessionStorage.removeItem(&quot;kc_user&quot;);me=null;tab=&quot;feed&quot;;render()}
-
-async function feedView(){
- el(&quot;main&quot;).innerHTML=`&lt;div class=&quot;card&quot;&gt;&lt;b&gt;${t(&quot;post&quot;)}&lt;/b&gt;
- &lt;textarea id=&quot;description&quot; placeholder=&quot;${t(&quot;description&quot;)}&quot;&gt;&lt;/textarea&gt;
- &lt;div class=&quot;row&quot;&gt;&lt;input id=&quot;crop&quot; placeholder=&quot;Crop&quot;&gt;&lt;input id=&quot;postPrice&quot; type=&quot;number&quot; placeholder=&quot;Price ₹&quot;&gt;&lt;input id=&quot;quantity&quot; placeholder=&quot;Quantity&quot;&gt;&lt;/div&gt;
- &lt;button class=&quot;btn primary&quot; onclick=&quot;addPost()&quot;&gt;${t(&quot;publish&quot;)}&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;posts&quot;&gt;Loading...&lt;/div&gt;`;
- try{
-  const posts=await request(&quot;/posts?viewerId=&quot;+me.id);
-  el(&quot;posts&quot;).innerHTML=posts.length?posts.map(p=&gt;`
-   &lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;who&quot;&gt;&lt;div class=&quot;avatar&quot;&gt;${p.role===&quot;Farmer&quot;?&quot;🧑‍🌾&quot;:&quot;🧑&quot;}&lt;/div&gt;&lt;div&gt;&lt;b&gt;${esc(p.name)}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;mut&quot;&gt;${esc(p.role)} · ${esc(p.place)}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-   &lt;p&gt;${esc(p.description)}&lt;/p&gt;
-   ${p.crop?`&lt;span class=&quot;tag&quot;&gt;${esc(p.crop)}&lt;/span&gt; &lt;span class=&quot;price&quot;&gt;₹${esc(p.price)}/${esc(p.unit)}&lt;/span&gt; ${esc(p.quantity||&quot;&quot;)}`:&quot;&quot;}
-   &lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;btn&quot; onclick=&quot;likePost(${p.id})&quot;&gt;❤️ ${p.likes}&lt;/button&gt;
-   ${Number(p.user_id)===Number(me.id)?`&lt;button class=&quot;btn&quot; onclick=&quot;deletePost(${p.id})&quot;&gt;Delete&lt;/button&gt;`:`&lt;button class=&quot;btn primary&quot; onclick=&quot;openChat(${p.user_id})&quot;&gt;${t(&quot;contact&quot;)}&lt;/button&gt;`}&lt;/div&gt;
-   &lt;div class=&quot;mut&quot;&gt;Comments are stored in the database. Comment display is a future enhancement in this starter version.&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;):&quot;&lt;div class=&#x27;card&#x27;&gt;No posts yet. Create the first post.&lt;/div&gt;&quot;;
- }catch(e){el(&quot;posts&quot;).textContent=e.message}
+function logout(){me={};sv('kc_sess',null);cur=null;tab='feed';authMode='login';render()}
+function profView(){
+ var n=posts.filter(function(p){return p.a==me.name}).length;
+ return '<div class="card"><div class="who"><div class="av" style="width:64px;height:64px;font-size:32px">'+(me.role=='Farmer'?'🧑‍🌾':'🧑')+'</div><div><b style="font-size:18px">'+esc(me.name)+'</b><small>'+me.role+' · '+esc(me.place)+'</small></div></div>'+
+ (me.bio?'<p>'+esc(me.bio)+'</p>':'')+(me.crops?'<span class="tag">'+esc(me.crops)+'</span>':'')+
+ '<p class="mut">📱 +91 '+esc(me.phone)+' · Joined '+esc(me.joined)+' · '+n+' posts</p></div>'+
+ '<div class="card"><b>Edit profile</b><label>Name</label><input id="pn" value="'+esc(me.name)+'"><label>Village / City</label><input id="pl" value="'+esc(me.place)+'"><label>Crops</label><input id="pcs" value="'+esc(me.crops)+'"><label>About me</label><textarea id="pb" rows="3">'+esc(me.bio)+'</textarea><div class="acts"><button class="btn p" onclick="saveProf()">Save changes</button><button class="btn" onclick="logout()">Logout</button></div></div>';
 }
-async function addPost(){
- const description=el(&quot;description&quot;).value.trim();
- if(!description)return alert(&quot;Enter a post description&quot;);
- try{
-  await request(&quot;/posts&quot;,&quot;POST&quot;,{userId:me.id,description,crop:el(&quot;crop&quot;).value.trim(),price:Number(el(&quot;postPrice&quot;).value)||0,unit:&quot;kg&quot;,quantity:el(&quot;quantity&quot;).value.trim()});
-  feedView();
- }catch(e){alert(e.message)}
+function saveProf(){
+ var nn=$('pn').value.trim();if(!nn)return;
+ posts.forEach(function(p){if(p.a==me.name)p.a=nn});
+ me.name=nn;me.place=$('pl').value.trim()||me.place;me.crops=$('pcs').value.trim();me.bio=$('pb').value.trim();
+ sv('kc_users',users);addNote('Profile updated');
 }
-async function likePost(id){try{await request(`/posts/${id}/like?userId=${me.id}`,&quot;POST&quot;);feedView()}catch(e){alert(e.message)}}
-async function deletePost(id){if(!confirm(&quot;Delete this post?&quot;))return;try{await request(`/posts/${id}?userId=${me.id}`,&quot;DELETE&quot;);feedView()}catch(e){alert(e.message)}}
-
-async function priceView(){
- el(&quot;main&quot;).innerHTML=&#x27;&lt;div id=&quot;priceArea&quot; class=&quot;card&quot;&gt;Loading prices...&lt;/div&gt;&#x27;;
- try{
-  const prices=await request(&quot;/prices&quot;);
-  let html=`&lt;h2&gt;📈 Crop Price Board&lt;/h2&gt;&lt;p class=&quot;mut&quot;&gt;Mandi prices and direct farmer prices. Confirm prices locally before buying.&lt;/p&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Crop&lt;/th&gt;&lt;th&gt;${t(&quot;mandi&quot;)}&lt;/th&gt;&lt;th&gt;${t(&quot;direct&quot;)}&lt;/th&gt;&lt;th&gt;Location&lt;/th&gt;&lt;/tr&gt;`;
-  html+=prices.map(p=&gt;`&lt;tr&gt;&lt;td&gt;${esc(p.crop_name)}&lt;/td&gt;&lt;td&gt;₹${esc(p.mandi_price)}&lt;/td&gt;&lt;td&gt;&lt;b&gt;₹${esc(p.farmer_price)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;${esc(p.location)}&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;);
-  html+=&quot;&lt;/table&gt;&lt;/div&gt;&quot;;
-  if(me.role===&quot;Farmer&quot;)html+=`&lt;hr&gt;&lt;h3&gt;Add your crop price&lt;/h3&gt;&lt;input id=&quot;priceCrop&quot; placeholder=&quot;Crop name&quot;&gt;&lt;input id=&quot;mandiPrice&quot; type=&quot;number&quot; placeholder=&quot;Mandi price ₹&quot;&gt;&lt;input id=&quot;farmerPrice&quot; type=&quot;number&quot; placeholder=&quot;Your selling price ₹&quot;&gt;&lt;input id=&quot;priceLocation&quot; placeholder=&quot;Location&quot; value=&quot;${esc(me.place)}&quot;&gt;&lt;button class=&quot;btn primary&quot; onclick=&quot;addPrice()&quot;&gt;Save price&lt;/button&gt;`;
-  el(&quot;priceArea&quot;).innerHTML=html;
- }catch(e){el(&quot;priceArea&quot;).textContent=e.message}
+function go(t){tab=t;if(t=='notes'){notes.forEach(function(x){x.n=0})}render()}
+function nCount(){return notes.filter(function(x){return x.n}).length}
+function addNote(t){notes.unshift({t:t,n:1});render()}
+function render(){
+ if(!me.phone){$('nav').innerHTML='';$('hdr').innerHTML='';$('main').innerHTML=authView();return}
+ $('hdr').innerHTML='<button class="btn" onclick="go(\'profile\')">'+(me.role=='Farmer'?'🧑‍🌾 ':'🛒 ')+esc(me.name.split(' ')[0])+'</button>';
+ var c=nCount();
+ $('nav').innerHTML=[['feed','🏠 Feed'],['prices','📈 Prices'],['chat','💬 Chats'],['profile','👤 Me'],['notes','🔔 Alerts'+(c?'<span class="badge">'+c+'</span>':'')]].map(function(x){return '<button class="'+(tab==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+ $('main').innerHTML=tab=='feed'?feed():tab=='prices'?priceView():tab=='chat'?chatView():tab=='profile'?profView():notesView();
+ var m=document.querySelector('.msgs');if(m)m.scrollTop=m.scrollHeight;
 }
-async function addPrice(){
- try{
-  await request(&quot;/prices&quot;,&quot;POST&quot;,{userId:me.id,cropName:el(&quot;priceCrop&quot;).value.trim(),mandiPrice:Number(el(&quot;mandiPrice&quot;).value),farmerPrice:Number(el(&quot;farmerPrice&quot;).value),location:el(&quot;priceLocation&quot;).value.trim()});
-  alert(&quot;Price saved&quot;);priceView();
- }catch(e){alert(e.message)}
+function feed(){
+ var h='<div class="card"><b>Share with the community</b><textarea id="pt" rows="2" placeholder="'+(me.role=='Farmer'?'What are you selling today?':'What do you need?')+'"></textarea>'+
+ '<div class="row"><input id="pc" placeholder="Crop (optional)"><input id="pp" type="number" placeholder="Price ₹/kg"><input id="pq" placeholder="Quantity"></div>'+
+ '<button class="btn p" onclick="addPost()">Post</button></div>';
+ posts.forEach(function(p){
+  h+='<div class="card"><div class="who"><div class="av">'+p.e+'</div><div><b>'+esc(p.a)+'</b><small>'+p.r+' · '+esc(p.pl)+'</small></div></div><div>'+esc(p.t)+'</div>';
+  if(p.crop)h+='<div style="margin-top:8px"><span class="tag">'+esc(p.crop)+'</span><span class="price">₹'+p.p+'/'+p.u+'</span> <span class="mut">'+esc(p.q)+'</span></div>';
+  h+='<div class="acts"><button class="btn '+(p.lk?'on':'')+'" onclick="like('+p.id+')">'+(p.lk?'❤️':'🤍')+' '+p.l+'</button>'+
+  (p.a!=me.name?'<button class="btn p" onclick="contact(\''+esc(p.a)+'\')">'+(p.r=='Farmer'?'Contact farmer':'Contact customer')+'</button>':'<button class="btn" onclick="delPost('+p.id+')">'+(delId==p.id?'⚠️ Tap again to delete':'🗑 Delete')+'</button>')+'</div>';
+  h+='<div class="cm">'+p.c.map(function(x){return '<p><b>'+esc(x[0])+'</b> '+esc(x[1])+'</p>'}).join('')+
+  '<div class="send"><input id="c'+p.id+'" placeholder="Write a comment…" onkeydown="if(event.key==\'Enter\')cmt('+p.id+')"><button class="btn" onclick="cmt('+p.id+')">Send</button></div></div></div>';
+ });
+ return h;
 }
-
-async function chatView(){
- el(&quot;main&quot;).innerHTML=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;💬 Chats&lt;/h2&gt;&lt;p&gt;Loading users...&lt;/p&gt;&lt;div id=&quot;chatArea&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
- try{
-  const users=await request(&quot;/users&quot;);
-  const other=users.filter(u=&gt;Number(u.id)!==Number(me.id));
-  el(&quot;chatArea&quot;).innerHTML=`&lt;label&gt;Select a farmer or customer&lt;/label&gt;&lt;select id=&quot;chatUser&quot; onchange=&quot;selectChat()&quot;&gt;&lt;option value=&quot;&quot;&gt;Choose a person&lt;/option&gt;${other.map(u=&gt;`&lt;option value=&quot;${u.id}&quot; ${String(selectedUser)===String(u.id)?&quot;selected&quot;:&quot;&quot;}&gt;${esc(u.name)} (${esc(u.role)})&lt;/option&gt;`).join(&quot;&quot;)}&lt;/select&gt;&lt;div id=&quot;conversation&quot;&gt;&lt;/div&gt;`;
-  if(selectedUser)loadMessages();
- }catch(e){el(&quot;chatArea&quot;).textContent=e.message}
+function addPost(){
+ var t=$('pt').value.trim();if(!t)return;
+ var pr=+$('pp').value||0,cr=$('pc').value.trim();
+ posts.unshift({id:Date.now(),a:me.name,r:me.role,pl:me.place,e:me.role=='Farmer'?'🧑‍🌾':'🧑',t:t,crop:cr,p:pr,u:'kg',q:$('pq').value,l:0,lk:0,c:[]});
+ addNote('Your post was published to the community');
 }
-async function openChat(id){selectedUser=String(id);tab=&quot;chat&quot;;render()}
-async function selectChat(){selectedUser=el(&quot;chatUser&quot;).value;loadMessages()}
-async function loadMessages(){
- if(!selectedUser)return;
- try{
-  const msgs=await request(`/messages?user1=${me.id}&amp;user2=${selectedUser}`);
-  el(&quot;conversation&quot;).innerHTML=`&lt;div class=&quot;chatbox&quot; id=&quot;chatbox&quot;&gt;${msgs.map(m=&gt;`&lt;div class=&quot;msg ${Number(m.sender_id)===Number(me.id)?&quot;mine&quot;:&quot;&quot;}&quot;&gt;${esc(m.message)}&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;input id=&quot;messageText&quot; placeholder=&quot;Type a message&quot;&gt;&lt;button class=&quot;btn primary&quot; onclick=&quot;sendMessage()&quot;&gt;${t(&quot;send&quot;)}&lt;/button&gt;&lt;/div&gt;`;
-  el(&quot;chatbox&quot;).scrollTop=el(&quot;chatbox&quot;).scrollHeight;
- }catch(e){el(&quot;conversation&quot;).textContent=e.message}
+var delId=null;
+function delPost(id){if(delId==id){posts=posts.filter(function(p){return p.id!=id});delId=null;addNote('Your post was deleted')}else{delId=id;render()}}
+function like(id){posts.forEach(function(p){if(p.id==id){p.lk=!p.lk;p.l+=p.lk?1:-1}});render()}
+function cmt(id){var i=$('c'+id),v=i.value.trim();if(!v)return;posts.forEach(function(p){if(p.id==id){p.c.push([me.name,v])}});render()}
+function priceView(){
+ var h='<div class="card"><b>Today\'s price board</b><div class="mut">Market (mandi) price vs. direct farmer-to-customer price, ₹ per kg unless noted</div><div class="scroll"><table><tr><th>Crop</th><th>Mandi</th><th>Direct</th><th>Trend</th></tr>';
+ prices.forEach(function(r){h+='<tr><td>'+r[0]+'</td><td>₹'+r[1]+'</td><td><b>₹'+r[2]+'</b></td><td class="'+(r[3]>0?'up':'dn')+'">'+(r[3]>0?'▲ rising':'▼ falling')+'</td></tr>'});
+ h+='</table></div></div>';
+ if(me.role=='Farmer')h+='<div class="card"><b>Set your price</b><div class="row"><input id="np" placeholder="Crop"><input id="nv" type="number" placeholder="₹ price"></div><button class="btn p" onclick="addPrice()">Update board</button></div>';
+ else h+='<div class="card mut">Tip: only farmer accounts can add prices. Customers buy at the direct price by chatting with the farmer.</div>';
+ return h;
 }
-async function sendMessage(){
- const message=el(&quot;messageText&quot;).value.trim();if(!message)return;
- try{await request(&quot;/messages&quot;,&quot;POST&quot;,{senderId:me.id,receiverId:Number(selectedUser),message});loadMessages()}catch(e){alert(e.message)}
+function addPrice(){var a=$('np').value.trim(),b=+$('nv').value;if(!a||!b)return;prices.unshift([a,Math.round(b*0.9),b,1]);addNote('Price for '+a+' updated to ₹'+b)}
+function contact(n){if(!chats[n])chats[n]=[];cur=n;tab='chat';render()}
+function chatView(){
+ var names=Object.keys(chats);if(!cur)cur=names[0];
+ var h='<div class="card chat"><div class="cl">'+names.map(function(n){return '<div class="'+(n==cur?'on':'')+'" onclick="cur=\''+esc(n)+'\';render()"><span class="av">👤</span>'+esc(n)+'</div>'}).join('')+'</div><div><b>'+esc(cur)+'</b><div class="msgs">';
+ (chats[cur]||[]).forEach(function(m){h+='<div class="m '+(m[0]=='me'?'me':'')+'">'+esc(m[1])+'</div>'});
+ if(!(chats[cur]||[]).length)h+='<div class="mut">Say hello and ask about price, quantity or delivery.</div>';
+ h+='</div><div class="send"><input id="ci" placeholder="Type a message…" onkeydown="if(event.key==\'Enter\')sendM()"><button class="btn p" onclick="sendM()">Send</button></div></div></div>';
+ return h;
 }
-
-async function profileView(){
- el(&quot;main&quot;).innerHTML=&#x27;&lt;div class=&quot;card&quot;&gt;Loading profile...&lt;/div&gt;&#x27;;
- try{
-  me=await request(&quot;/profile/&quot;+me.id);sessionStorage.setItem(&quot;kc_user&quot;,JSON.stringify(me));
-  el(&quot;main&quot;).innerHTML=`&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;👤 ${esc(me.name)}&lt;/h2&gt;&lt;p&gt;${esc(me.role)} · ${esc(me.place)}&lt;/p&gt;&lt;p&gt;Mobile: ${esc(me.phone)}&lt;/p&gt;&lt;/div&gt;
-  &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Edit profile&lt;/h3&gt;&lt;label&gt;Name&lt;/label&gt;&lt;input id=&quot;pName&quot; value=&quot;${esc(me.name)}&quot;&gt;&lt;label&gt;Village / City&lt;/label&gt;&lt;input id=&quot;pPlace&quot; value=&quot;${esc(me.place)}&quot;&gt;&lt;label&gt;Crops&lt;/label&gt;&lt;input id=&quot;pCrops&quot; value=&quot;${esc(me.crops)}&quot;&gt;&lt;label&gt;About me&lt;/label&gt;&lt;textarea id=&quot;pBio&quot;&gt;${esc(me.bio||&quot;&quot;)}&lt;/textarea&gt;&lt;button class=&quot;btn primary&quot; onclick=&quot;saveProfile()&quot;&gt;Save profile&lt;/button&gt;&lt;button class=&quot;btn&quot; onclick=&quot;logout()&quot;&gt;Logout&lt;/button&gt;&lt;/div&gt;`;
- }catch(e){el(&quot;main&quot;).textContent=e.message}
+function sendM(){
+ var v=$('ci').value.trim();if(!v)return;var who=cur;
+ chats[who].push(['me',v]);render();
+ setTimeout(function(){chats[who].push(['t','Thanks for reaching out! Yes, it is available. When can you pick up?']);notes.unshift({t:'New message from '+who,n:tab=='chat'?0:1});render()},1200);
 }
-async function saveProfile(){
- try{me=await request(&quot;/profile/&quot;+me.id,&quot;PUT&quot;,{name:el(&quot;pName&quot;).value.trim(),place:el(&quot;pPlace&quot;).value.trim(),crops:el(&quot;pCrops&quot;).value.trim(),bio:el(&quot;pBio&quot;).value.trim()});sessionStorage.setItem(&quot;kc_user&quot;,JSON.stringify(me));alert(&quot;Profile saved&quot;);profileView()}catch(e){alert(e.message)}
+function notesView(){
+ return '<div class="card" style="padding:0">'+notes.map(function(x){return '<div class="n">🔔 <span>'+esc(x.t)+'</span></div>'}).join('')+'</div>';
 }
-async function alertView(){
- el(&quot;main&quot;).innerHTML=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;🔔 Notifications&lt;/h2&gt;&lt;p&gt;Loading...&lt;/p&gt;&lt;div id=&quot;alerts&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
- try{
-  const list=await request(&quot;/notifications/&quot;+me.id);
-  el(&quot;alerts&quot;).innerHTML=list.length?list.map(n=&gt;`&lt;div class=&quot;card&quot;&gt;${esc(n.message)}&lt;br&gt;&lt;span class=&quot;mut&quot;&gt;${esc(n.created_at)}&lt;/span&gt;&lt;/div&gt;`).join(&quot;&quot;):&quot;No notifications yet. New received messages appear here.&quot;;
- }catch(e){el(&quot;alerts&quot;).textContent=e.message}
-}
-
-try{
- const saved=sessionStorage.getItem(&quot;kc_user&quot;);
- if(saved)me=JSON.parse(saved);
-}catch(e){me=null}
 render();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre></section>
-</main>
+</script>
 </body>
 </html>
